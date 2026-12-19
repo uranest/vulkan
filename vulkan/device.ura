@@ -37,59 +37,12 @@ struct Device:
         Vk::vkGetDeviceQueue(handle, family, 0, &queue)
         return Promise::ok({handle: handle, queue: queue, family: family})
 
-struct Vulkan:
-    session Session
-    adapter Adapter
-    device Device
-
-    pub fn open() Promise<Vulkan>:
-        match Session::create():
-            case fail(why):
-                return Promise::fail(why)
-            case ok(session):
-                match Adapter::best(&session):
-                    case none():
-                        return Promise::fail("vulkan: no compute GPU")
-                    case some(adapter):
-                        match Device::open(&adapter):
-                            case fail(why):
-                                return Promise::fail(why)
-                            case ok(device):
-                                return Promise::ok({
-                                    session: session,
-                                    adapter: adapter,
-                                    device: device
-                                })
-
-    fn name() String:
-        return self.adapter.title
-
-    fn take_instance() i8[]:
-        handle i8[] = self.session.handle
-        self.session.handle = []
-        return handle
-
-    fn take_device() i8[]:
-        handle i8[] = self.device.handle
-        self.device.handle = []
-        return handle
-
-    fn take_queue() i8[]:
-        queue i8[] = self.device.queue
-        self.device.queue = []
-        return queue
-
 operator = (left &Device, right &Device):
     left.handle = right.handle
     left.queue = right.queue
     left.family = right.family
     right.handle = []
     right.queue = []
-
-operator = (left &Vulkan, right &Vulkan):
-    left.session = right.session
-    left.adapter = right.adapter
-    left.device = right.device
 
 operator clean (self &Device):
     empty bool = self.handle == []

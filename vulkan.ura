@@ -5,4 +5,5 @@ use "@/core"
     use "./vulkan/session"
     use "./vulkan/adapter"
     use "./vulkan/device"
+    use "./vulkan/vulkan"
 @end
