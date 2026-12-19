@@ -1,0 +1,82 @@
+link "vulkan"
+
+struct VkApplicationInfo:
+    sType i32
+    pNext i8[]
+    pApplicationName i8[]
+    applicationVersion u32
+    pEngineName i8[]
+    engineVersion u32
+    apiVersion u32
+
+struct VkInstanceCreateInfo:
+    sType i32
+    pNext i8[]
+    flags u32
+    pApplicationInfo i8[]
+    enabledLayerCount u32
+    ppEnabledLayerNames i8[]
+    enabledExtensionCount u32
+    ppEnabledExtensionNames i8[]
+
+struct VkExtent3D:
+    width u32
+    height u32
+    depth u32
+
+struct VkQueueFamilyProperties:
+    queueFlags u32
+    queueCount u32
+    timestampValidBits u32
+    minImageTransferGranularity VkExtent3D
+
+struct VkDeviceQueueCreateInfo:
+    sType i32
+    pNext i8[]
+    flags u32
+    queueFamilyIndex u32
+    queueCount u32
+    pQueuePriorities i8[]
+
+struct VkDeviceCreateInfo:
+    sType i32
+    pNext i8[]
+    flags u32
+    queueCreateInfoCount u32
+    pQueueCreateInfos i8[]
+    enabledLayerCount u32
+    ppEnabledLayerNames i8[]
+    enabledExtensionCount u32
+    ppEnabledExtensionNames i8[]
+    pEnabledFeatures i8[]
+
+mod Vk:
+    VK_SUCCESS i32 = 0
+    API_1_0 u32 = 4194304
+
+    APPLICATION_INFO i32 = 0
+    INSTANCE_CREATE_INFO i32 = 1
+    DEVICE_QUEUE_CREATE_INFO i32 = 2
+    DEVICE_CREATE_INFO i32 = 3
+
+    TYPE_OTHER i32 = 0
+    TYPE_INTEGRATED i32 = 1
+    TYPE_DISCRETE i32 = 2
+    TYPE_VIRTUAL i32 = 3
+    TYPE_CPU i32 = 4
+
+    QUEUE_COMPUTE u32 = 2
+
+    PROPERTIES_SIZE i32 = 824
+    TYPE_OFF i32 = 16
+    NAME_OFF i32 = 20
+    NAME_SIZE i32 = 256
+
+    proto vkCreateInstance(info &VkInstanceCreateInfo, alloc i8[], instance &i8[]) i32
+    proto vkDestroyInstance(instance i8[], alloc i8[])
+    proto vkEnumeratePhysicalDevices(instance i8[], count &u32, devices i8[]) i32
+    proto vkGetPhysicalDeviceProperties(device i8[], props i8[])
+    proto vkGetPhysicalDeviceQueueFamilyProperties(device i8[], count &u32, families i8[])
+    proto vkCreateDevice(physical i8[], info &VkDeviceCreateInfo, alloc i8[], device &i8[]) i32
+    proto vkDestroyDevice(device i8[], alloc i8[])
+    proto vkGetDeviceQueue(device i8[], family u32, index u32, queue &i8[])

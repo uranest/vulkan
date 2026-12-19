@@ -1,0 +1,7 @@
+deps/
+main
+*.ll
+*.o
+*.ucg
+*.ast
+.DS_Store

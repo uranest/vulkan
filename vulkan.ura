@@ -1,0 +1,5 @@
+use "@/core"
+
+@if has("vulkan"):
+    use "./vulkan/bindings"
+@end
