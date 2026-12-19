@@ -3,4 +3,5 @@ use "@/core"
 @if has("vulkan"):
     use "./vulkan/bindings"
     use "./vulkan/session"
+    use "./vulkan/adapter"
 @end
