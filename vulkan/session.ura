@@ -1,0 +1,40 @@
+struct Session:
+    handle i8[]
+
+    pub fn create() Promise<Session>:
+        app VkApplicationInfo
+        app.sType = Vk::APPLICATION_INFO
+        app.pNext = []
+        app.pApplicationName = "ura"
+        app.applicationVersion = 0
+        app.pEngineName = "ura"
+        app.engineVersion = 0
+        app.apiVersion = Vk::API_1_0
+
+        info VkInstanceCreateInfo
+        info.sType = Vk::INSTANCE_CREATE_INFO
+        info.pNext = []
+        info.flags = 0
+        info.pApplicationInfo = &app as i8[]
+        info.enabledLayerCount = 0
+        info.ppEnabledLayerNames = []
+        info.enabledExtensionCount = 0
+        info.ppEnabledExtensionNames = []
+
+        handle i8[]
+        made i32 = Vk::vkCreateInstance(&info, [], &handle)
+        failed bool = made != Vk::VK_SUCCESS
+        if failed:
+            return Promise::fail("vulkan: can't create instance")
+        return Promise::ok({handle: handle})
+
+operator = (left &Session, right &Session):
+    left.handle = right.handle
+    right.handle = []
+
+operator clean (self &Session):
+    empty bool = self.handle == []
+    if empty:
+        return
+    Vk::vkDestroyInstance(self.handle, [])
+    self.handle = []

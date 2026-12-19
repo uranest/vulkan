@@ -2,4 +2,5 @@ use "@/core"
 
 @if has("vulkan"):
     use "./vulkan/bindings"
+    use "./vulkan/session"
 @end
