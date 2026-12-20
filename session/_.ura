@@ -24,11 +24,18 @@ struct Session:
         handle i8[]
         made i32 = Vk::vkCreateInstance(&info, [], &handle)
         failed bool = made != Vk::VK_SUCCESS
-        if failed:
+        empty bool = handle == []
+        if failed or empty:
             return Promise::fail("vulkan: can't create instance")
         return Promise::ok({handle: handle})
 
 operator = (left &Session, right &Session):
+    same bool = left.handle == right.handle
+    if same:
+        return
+    live bool = left.handle != []
+    if live:
+        Vk::vkDestroyInstance(left.handle, [])
     left.handle = right.handle
     right.handle = []
 

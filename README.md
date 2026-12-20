@@ -17,6 +17,8 @@ fn main() i32:
         case fail(why):
             io::err($"{why}\n")
             return 1
+        case pending():
+            return 1
     return 0
 ```
 
@@ -25,14 +27,16 @@ The machine needs the Vulkan library.
 ## Files
 
 ```
-vulkan.ura
-vulkan/bindings.ura
-vulkan/session.ura
-vulkan/adapter.ura
-vulkan/device.ura
-vulkan/vulkan.ura
+_.ura
+bindings/_.ura
+session/_.ura
+adapter/_.ura
+adapter/list.ura
+adapter/read.ura
+adapter/rank.ura
+device/_.ura
 ```
 
 `bindings` is the C surface. The other files are the Ura wrapper.
 
-If the library is missing, this package loads nothing. `gpu` then tries the next backend.
+If the library is missing, `Vulkan::open` fails with a clear reason. `gpu` then tries the next backend.

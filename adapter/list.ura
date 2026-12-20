@@ -1,0 +1,40 @@
+pub fn all(session &Session) Array<Adapter>:
+    adapters Array<Adapter>
+    count u32 = 0
+    listed i32 = Vk::vkEnumeratePhysicalDevices(session.handle, &count, [])
+    failed bool = listed != Vk::VK_SUCCESS
+    none bool = count == 0
+    if failed or none:
+        return adapters
+
+    devices Array<i8[]>
+    devices.resize(count as i32)
+    listed = Vk::vkEnumeratePhysicalDevices(session.handle, &count, devices.data as i8[])
+    ok bool = listed == Vk::VK_SUCCESS
+    partial bool = listed == Vk::VK_INCOMPLETE
+    if not ok and not partial:
+        return adapters
+
+    i u32 = 0
+    while i < count:
+        adapters.push(Adapter::read(devices[i as i32]))
+        i += 1
+    return adapters
+
+pub fn best(session &Session) Maybe<Adapter>:
+    adapters Array<Adapter> = Adapter::all(session)
+    best Adapter
+    bestRank i32 = 0
+    found bool = False
+
+    for adapter in adapters:
+        rank i32 = adapter.rank()
+        better bool = rank > bestRank
+        if better:
+            best = adapter
+            bestRank = rank
+            found = True
+
+    if found:
+        return Maybe::some(best)
+    return Maybe::none()

@@ -1,0 +1,67 @@
+struct Device:
+    handle i8[]
+    queue i8[]
+    family u32
+
+    pub fn open(adapter &Adapter) Promise<Device>:
+        match adapter.family():
+            case none():
+                return Promise::fail("vulkan: no compute queue")
+            case some(family):
+                priority f32 = 1.0
+
+                queueInfo VkDeviceQueueCreateInfo
+                queueInfo.sType = Vk::DEVICE_QUEUE_CREATE_INFO
+                queueInfo.pNext = []
+                queueInfo.flags = 0
+                queueInfo.queueFamilyIndex = family
+                queueInfo.queueCount = 1
+                queueInfo.pQueuePriorities = &priority as i8[]
+
+                info VkDeviceCreateInfo
+                info.sType = Vk::DEVICE_CREATE_INFO
+                info.pNext = []
+                info.flags = 0
+                info.queueCreateInfoCount = 1
+                info.pQueueCreateInfos = &queueInfo as i8[]
+                info.enabledLayerCount = 0
+                info.ppEnabledLayerNames = []
+                info.enabledExtensionCount = 0
+                info.ppEnabledExtensionNames = []
+                info.pEnabledFeatures = []
+
+                handle i8[]
+                made i32 = Vk::vkCreateDevice(adapter.handle, &info, [], &handle)
+                failed bool = made != Vk::VK_SUCCESS
+                empty bool = handle == []
+                if failed or empty:
+                    return Promise::fail("vulkan: can't create device")
+
+                queue i8[]
+                Vk::vkGetDeviceQueue(handle, family, 0, &queue)
+                missing bool = queue == []
+                if missing:
+                    Vk::vkDestroyDevice(handle, [])
+                    return Promise::fail("vulkan: can't get compute queue")
+                return Promise::ok({handle: handle, queue: queue, family: family})
+
+operator = (left &Device, right &Device):
+    same bool = left.handle == right.handle
+    if same:
+        return
+    live bool = left.handle != []
+    if live:
+        Vk::vkDestroyDevice(left.handle, [])
+    left.handle = right.handle
+    left.queue = right.queue
+    left.family = right.family
+    right.handle = []
+    right.queue = []
+
+operator clean (self &Device):
+    empty bool = self.handle == []
+    if empty:
+        return
+    Vk::vkDestroyDevice(self.handle, [])
+    self.handle = []
+    self.queue = []

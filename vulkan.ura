@@ -1,9 +1,0 @@
-use "@/core"
-
-@if has("vulkan"):
-    use "./vulkan/bindings"
-    use "./vulkan/session"
-    use "./vulkan/adapter"
-    use "./vulkan/device"
-    use "./vulkan/vulkan"
-@end

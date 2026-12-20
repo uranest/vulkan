@@ -1,0 +1,61 @@
+use "@/core"
+
+@if has("vulkan"):
+    use "./bindings"
+    use "./session"
+    use "./adapter"
+    use "./device"
+    struct Vulkan:
+        session Session
+        adapter Adapter
+        device Device
+
+        pub fn open() Promise<Vulkan>:
+            session Session
+            match Session::create():
+                case fail(why):
+                    return Promise::fail(why)
+                case ok(got):
+                    session = got
+                case pending():
+                    return Promise::pending()
+
+            adapter Adapter
+            match Adapter::best(&session):
+                case none():
+                    return Promise::fail("vulkan: no compute GPU")
+                case some(got):
+                    adapter = got
+
+            match Device::open(&adapter):
+                case fail(why):
+                    return Promise::fail(why)
+                case ok(device):
+                    return Promise::ok({
+                        session: session,
+                        adapter: adapter,
+                        device: device
+                    })
+                case pending():
+                    return Promise::pending()
+
+        fn name() String:
+            return self.adapter.title
+
+    operator = (left &Vulkan, right &Vulkan):
+        left.session = right.session
+        left.adapter = right.adapter
+        left.device = right.device
+@else:
+    struct Vulkan:
+        title String
+
+        pub fn open() Promise<Vulkan>:
+            return Promise::fail("vulkan: library not found")
+
+        fn name() String:
+            return self.title
+
+    operator = (left &Vulkan, right &Vulkan):
+        left.title = right.title
+@end

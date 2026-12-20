@@ -1,0 +1,41 @@
+fn rank() i32:
+    usable bool = self.compute()
+    if not usable:
+        return 0
+    match self.kind:
+        case Kind::DISCRETE:
+            return 4
+        case Kind::INTEGRATED:
+            return 3
+        case Kind::VIRTUAL:
+            return 2
+        default:
+            return 1
+
+fn compute() bool:
+    match self.family():
+        case some(index):
+            return True
+        case none():
+            return False
+
+fn family() Maybe<u32>:
+    count u32 = 0
+    Vk::vkGetPhysicalDeviceQueueFamilyProperties(self.handle, &count, [])
+    none bool = count == 0
+    if none:
+        return Maybe::none()
+
+    families Array<VkQueueFamilyProperties>
+    families.resize(count as i32)
+    Vk::vkGetPhysicalDeviceQueueFamilyProperties(self.handle, &count, families.data as i8[])
+
+    i u32 = 0
+    for family in families:
+        flags u32 = family.queueFlags
+        bits u32 = flags & Vk::QUEUE_COMPUTE
+        compute bool = bits != 0
+        if compute:
+            return Maybe::some(i)
+        i += 1
+    return Maybe::none()

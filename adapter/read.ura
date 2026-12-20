@@ -1,0 +1,30 @@
+pub fn read(handle i8[]) Adapter:
+    props Array<i8>
+    props.resize(Vk::PROPERTIES_SIZE)
+    Vk::vkGetPhysicalDeviceProperties(handle, props.data)
+
+    kindN i32 = propsU32(&props, Vk::TYPE_OFF) as i32
+    kind Kind = Kind::OTHER
+    match kindN:
+        case Vk::TYPE_INTEGRATED:
+            kind = Kind::INTEGRATED
+        case Vk::TYPE_DISCRETE:
+            kind = Kind::DISCRETE
+        case Vk::TYPE_VIRTUAL:
+            kind = Kind::VIRTUAL
+        case Vk::TYPE_CPU:
+            kind = Kind::CPU
+        default:
+            kind = Kind::OTHER
+
+    title String
+    i i32 = 0
+    while i < Vk::NAME_SIZE:
+        letter i8 = props[Vk::NAME_OFF + i]
+        done bool = letter == 0
+        if done:
+            break
+        title.push(letter as char)
+        i += 1
+
+    return {handle: handle, title: title, kind: kind}
