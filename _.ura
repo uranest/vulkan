@@ -11,21 +11,14 @@ use "@/core"
         device Device
 
         pub fn open() Promise<Vulkan>:
-            session Session
-            match Session::create():
-                case fail(why):
-                    return Promise::fail(why)
-                case ok(got):
-                    session = got
-                case pending():
-                    return Promise::pending()
+            session Session = match Session::create():
+                              case fail(why): return Promise::fail(why)
+                              case ok(got):   got
+                              case pending(): return Promise::pending()
 
-            adapter Adapter
-            match Adapter::best(&session):
-                case none():
-                    return Promise::fail("vulkan: no compute GPU")
-                case some(got):
-                    adapter = got
+            adapter Adapter = match Adapter::best(&session):
+                              case none():    return Promise::fail("vulkan: no compute GPU")
+                              case some(got): got
 
             match Device::open(&adapter):
                 case fail(why):
