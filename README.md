@@ -55,6 +55,13 @@ device/_.ura
 
 If the library is missing, `Vulkan::open` fails with a clear reason. `gpu` then tries the next backend.
 
+## Native library
+
+```
+make          # install libvulkan if it is missing, any OS and arch
+make check
+```
+
 ## Used by
 
 This library stays in [uranest](https://github.com/uranest). These apps use it:
