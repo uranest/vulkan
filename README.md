@@ -1,4 +1,18 @@
-# vulkan
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uranest/core/main/assets/logo.png" width="110" alt="Ura">
+</p>
+
+<h1 align="center">vulkan</h1>
+
+<p align="center">
+  Vulkan for <a href="https://github.com/uranest/ura">ura</a>.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
+</p>
+
+---
 
 Vulkan for Ura.
 
@@ -41,7 +55,8 @@ device/_.ura
 
 If the library is missing, `Vulkan::open` fails with a clear reason. `gpu` then tries the next backend.
 
-## Examples
+## Used by
 
-This is a reusable library. It stays in [uranest](https://github.com/uranest).
-Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
+This library stays in [uranest](https://github.com/uranest). These apps use it:
+
+No demo app in this tree uses it yet.
