@@ -1,7 +1,7 @@
 struct Session:
     handle i8[]
 
-    pub fn create() Promise<Session>:
+    pub fn new() Promise<Session>:
         app VkApplicationInfo
         app.sType = Vk::APPLICATION_INFO
         app.pNext = []

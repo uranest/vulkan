@@ -40,3 +40,8 @@ device/_.ura
 `bindings` is the C surface. The other files are the Ura wrapper.
 
 If the library is missing, `Vulkan::open` fails with a clear reason. `gpu` then tries the next backend.
+
+## Examples
+
+This is a reusable library. It stays in [uranest](https://github.com/uranest).
+Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).

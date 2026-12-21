@@ -11,7 +11,7 @@ use "@/core"
         device Device
 
         pub fn open() Promise<Vulkan>:
-            session Session = match Session::create():
+            session Session = match Session::new():
                               case fail(why): return Promise::fail(why)
                               case ok(got):   got
                               case pending(): return Promise::pending()

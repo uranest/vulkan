@@ -18,13 +18,11 @@ pub fn read(handle i8[]) Adapter:
             kind = Kind::OTHER
 
     title String
-    i i32 = 0
-    while i < Vk::NAME_SIZE:
+    for i in Range::new(0, Vk::NAME_SIZE):
         letter i8 = props[Vk::NAME_OFF + i]
         done bool = letter == 0
         if done:
             break
         title.push(letter as char)
-        i += 1
 
     return {handle: handle, title: title, kind: kind}
