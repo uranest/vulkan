@@ -1,0 +1,21 @@
+fn vulkanMissDir() String:
+    raw String = fs::join(env::home(), ".ura/deps/vulkan")
+    if fs::exists(raw):
+        return fs::real(raw)
+    return raw
+
+fn vulkanMissHint() String:
+    path String = vulkanMissDir()
+    return $"The Ura package vulkan is installed.\nThe C library libvulkan is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C {path}\n"
+
+struct Vulkan:
+    title String
+
+    pub fn open() Promise<Vulkan>:
+        return Promise::fail(vulkanMissHint())
+
+    fn name() String:
+        return self.title
+
+operator = (left &Vulkan, right &Vulkan):
+    left.title = right.title

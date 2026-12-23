@@ -40,16 +40,5 @@ use "@/core"
         left.adapter = right.adapter
         left.device = right.device
 @else:
-    io::err("vulkan: library not found\n")
-    struct Vulkan:
-        title String
-
-        pub fn open() Promise<Vulkan>:
-            return Promise::fail("vulkan: library not found")
-
-        fn name() String:
-            return self.title
-
-    operator = (left &Vulkan, right &Vulkan):
-        left.title = right.title
+    use "./missing"
 @end

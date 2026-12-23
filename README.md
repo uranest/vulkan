@@ -62,6 +62,8 @@ make          # install libvulkan if it is missing, any OS and arch
 make check
 ```
 
+`ura install` installs the Ura package. The C library is installed by `make` in that package folder. If the C library is missing, the package prints the full folder path and the command to copy: `make -C` followed by that path.
+
 ## Used by
 
 This library stays in [uranest](https://github.com/uranest). These apps use it:

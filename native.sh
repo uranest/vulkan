@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install missing C libraries for a ura native wrapper.
+# Install the C library for a Ura package. ura install installs the Ura package.
 # Makefile sets HAS, APT, DNF, PACMAN, ZYPPER, BREW, CHOCO, WINGET, COPY, INSTALL.
 # Writes found libraries into ./native so URA_LIBC can point here.
 
@@ -344,43 +344,86 @@ install_llvm() {
     done
 }
 
+pkg_names() {
+    manager=$(pkg_manager)
+    case "$manager" in
+        apt-get) echo "$APT" ;;
+        dnf) echo "$DNF" ;;
+        pacman) echo "$PACMAN" ;;
+        zypper) echo "$ZYPPER" ;;
+        apk) echo "$APK" ;;
+        brew) echo "$BREW" ;;
+        winget) echo "$WINGET" ;;
+        choco) echo "$CHOCO" ;;
+        scoop) echo "$SCOOP" ;;
+    esac
+}
+
+say_missing() {
+    for name in $HAS; do
+        found=$(find_lib "$name" || true)
+        if [ -z "$found" ]; then
+            echo "missing C library: lib${name}"
+        fi
+    done
+}
+
 if [ "$CHECK" = 1 ]; then
+    echo "Ura package ${NAME:-native}"
+    echo "folder $ROOT"
     echo "os $OS  arch $ARCH"
     for name in $HAS; do
         found=$(find_lib "$name" || true)
         if [ -n "$found" ]; then
-            echo "$name: $found"
+            echo "C library lib${name}: $found"
         else
-            echo "$name: missing"
+            echo "C library lib${name}: missing"
         fi
     done
     exit 0
 fi
 
+echo "Ura package ${NAME:-native} is already installed in:"
+echo "$ROOT"
+echo "make installs the C library. ura install installs Ura packages."
+
 if [ "$INSTALL" = llama ]; then
     if ! has_all; then
+        say_missing
+        echo "building libllama and libllamaura"
         install_llama
     fi
 elif [ "$INSTALL" = llvm ]; then
     if ! has_all; then
+        say_missing
+        echo "looking for libLLVM"
         install_llvm
     fi
 else
     if ! has_all; then
-        echo "installing ${NAME:-native} C libraries for $OS $ARCH"
-        install_pkgs || true
+        say_missing
+        names=$(pkg_names)
+        if [ -n "$names" ]; then
+            echo "installing the C library with packages: $names"
+            if ! install_pkgs; then
+                echo "the package manager could not install the C library"
+            fi
+        else
+            echo "this Makefile has no package name that can download lib${HAS%% *} on $OS"
+            echo "install that C library on this computer, then run make again"
+        fi
     fi
 fi
 
 copy_found
 if has_all; then
-    echo "${NAME:-native}: ready in $ROOT/native  ($OS $ARCH)"
+    echo "C library ready in $ROOT/native"
     echo "URA_LIBC=$ROOT/native"
     exit 0
 fi
 
-echo "${NAME:-native}: C library still missing on $OS $ARCH" >&2
-if [ "$OPTIONAL" = 1 ]; then
-    exit 0
-fi
+echo "the C library is still missing"
+say_missing
+echo "install the C library, then copy this command, paste it, and press Enter:"
+echo "make -C $ROOT"
 exit 1
