@@ -25,14 +25,12 @@ use "@/core"
 use "@/vulkan"
 
 fn main() i32:
-    match Vulkan::open():
-        case ok(gpu):
-            io::out($"{gpu.name()}\n")
-        case fail(why):
-            io::err($"{why}\n")
-            return 1
-        case pending():
-            return 1
+    gpu Vulkan = match Vulkan::open():
+                 case fail(why):
+                     io::fatal(why)
+                     return 1
+                 case ok(got): got
+    io::out($"{gpu.name()}\n")
     return 0
 ```
 
